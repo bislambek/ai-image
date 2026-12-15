@@ -1,0 +1,21 @@
+# Core (Layer 1 metadata, degradation pipeline, forensic math)
+numpy>=1.26
+Pillow>=10.0
+scipy>=1.11
+
+# Data analysis, ensemble modeling, and plotting
+pandas>=2.1
+scikit-learn>=1.4
+matplotlib>=3.8
+
+# Neural detector inference and public dataset loading
+torch>=2.2
+transformers>=4.44
+datasets>=2.20
+
+# Provenance standard (C2PA) and local demo UI
+c2pa-python>=0.6
+streamlit>=1.38
+
+# Testing
+pytest>=8.0

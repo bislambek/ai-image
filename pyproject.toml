@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-image-detector"
+version = "0.1.0"
+description = "Comparative evaluation and multi-layer ensemble detection of AI-generated and real photographs under social media degradation."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "Islombek Bekmurodov", email = "bislambek01@gmail.com" }
+]
+dependencies = [
+  "numpy>=1.26",
+  "Pillow>=10.0",
+  "scipy>=1.11",
+]
+
+[project.optional-dependencies]
+full = [
+  "pandas>=2.1",
+  "scikit-learn>=1.4",
+  "matplotlib>=3.8",
+  "torch>=2.2",
+  "transformers>=4.44",
+  "datasets>=2.20",
+  "c2pa-python>=0.6",
+  "streamlit>=1.38",
+  "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+dist/
+build/
+
+# Notebooks & IDEs
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Data & Model Cache (keep manifest CSVs and small sample fixtures tracked)
+data/raw/
+data/cache/
+models_cache/
+*.pt
+*.pth
+*.safetensors
+*.onnx
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
