@@ -1,0 +1,13 @@
+# Pinned runtime dependencies for Hugging Face Spaces (CPU Basic free tier)
+# Matches the exact scikit-learn version used to serialize results/models/ensemble_bundle.joblib
+numpy>=2.0
+Pillow>=10.0
+scipy>=1.14
+pandas>=2.2
+scikit-learn==1.10.0
+joblib>=1.4
+transformers>=4.44
+safetensors>=0.4
+c2pa-python>=0.6
+streamlit>=1.38
+tqdm>=4.66

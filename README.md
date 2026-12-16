@@ -1,3 +1,12 @@
+---
+title: AI Photograph Verifier
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # AI-Generated vs. Real Photograph Detection Under Social Media Image Degradation
 
 Master's thesis research repository (**47483 Computer Systems**, Riga Nordic University).
@@ -76,6 +85,14 @@ python scripts/run_benchmark.py --batch-size 32
 # Launch local interactive verification prototype
 streamlit run app/streamlit_app.py
 ```
+
+## Public Web Deployment (Hugging Face Spaces, Free CPU Basic Tier)
+
+This repository includes a CPU-optimized `Dockerfile`, `.dockerignore`, and `requirements-space.txt` configured for port `7860` so the interactive prototype can be hosted online at zero cost on Hugging Face Spaces (free `CPU Basic`: 2 vCPU, 16 GB RAM).
+
+1. Create a new Space on Hugging Face (`SDK: Docker`, `Hardware: CPU basic`).
+2. Push this repository directly to the Space Git remote (or upload `README.md`, `Dockerfile`, `requirements-space.txt`, `pyproject.toml`, `src/`, `app/`, and `results/models/ensemble_bundle.joblib`).
+3. Wait for the container build to finish (`Running`), then open the Space URL to verify uploaded photographs from any browser.
 
 ## Development Milestones
 
