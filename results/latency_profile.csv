@@ -1,0 +1,7 @@
+component,repo_id,device,batch_per_image_median_ms,batch_per_image_p95_ms,single_image_median_ms,single_image_p95_ms
+layer1_metadata,Pillow + c2pa-python/raw,cpu,14.86,60.77,14.86,60.77
+layer2_forensics,NumPy/SciPy FFT+ELA+Noise,cpu,456.72,927.94,456.72,927.94
+swin_legacy,umm-maybe/AI-image-detector,cuda,45.87,151.34,386.68,2766.69
+swin_sdxl,Organika/sdxl-detector,cuda,110.91,236.94,433.41,995.2
+siglip_2025,Ateeqq/ai-vs-human-image-detector,cuda,74.79,166.44,105.35,353.24
+swinv2_2026,haywoodsloan/ai-image-detector-deploy,cuda,160.4,381.02,399.7,1097.91

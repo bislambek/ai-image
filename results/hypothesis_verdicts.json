@@ -1,0 +1,87 @@
+{
+  "leakage_audit": "Spatial dimensions (width, height) excluded; meta-ensembles evaluated via 5-fold image-level GroupKFold OOF over scale-invariant neural and forensic cues.",
+  "best_single_neural_on_D1_D3": "swinv2_2026",
+  "best_calibrated_ensemble_on_D1_D3": "ensemble_gbdt",
+  "H1_single_detector_D0_to_D1_D3_macro_f1_drop_pp": {
+    "swin_legacy": -1.91,
+    "swin_sdxl": -4.88,
+    "siglip_2025": -1.9,
+    "swinv2_2026": 6.22
+  },
+  "H1_mean_drop_pp": -0.62,
+  "H2_best_ensemble_vs_best_single_D1_D3": {
+    "scope": "D1_D3_combined",
+    "model_a": "ensemble_gbdt",
+    "model_b": "swinv2_2026",
+    "n_samples": 720,
+    "delta_macro_f1": 0.1579,
+    "delta_fpr": 0.1139,
+    "mcnemar_a_only_correct": 140,
+    "mcnemar_b_only_correct": 41,
+    "mcnemar_pvalue": 0.0,
+    "wilcoxon_stat": 122876.0,
+    "wilcoxon_pvalue": 0.216224
+  },
+  "H3_legacy_minus_modern_macro_f1_gap_pp": {
+    "swin_legacy": -23.42,
+    "swin_sdxl": 14.17,
+    "siglip_2025": -18.77,
+    "swinv2_2026": -7.73
+  },
+  "compression_switch_points": {
+    "forensic_rf": {
+      "baseline_quality": 95,
+      "baseline_macro_f1": 0.7333,
+      "min_quality": 40,
+      "min_quality_macro_f1": 0.6999,
+      "max_drop_pp": 5.01,
+      "switch_below_0_70": 45,
+      "switch_drop_10pp": null
+    },
+    "swin_legacy": {
+      "baseline_quality": 95,
+      "baseline_macro_f1": 0.55,
+      "min_quality": 40,
+      "min_quality_macro_f1": 0.5506,
+      "max_drop_pp": 3.14,
+      "switch_below_0_70": 95,
+      "switch_drop_10pp": null
+    },
+    "swin_sdxl": {
+      "baseline_quality": 95,
+      "baseline_macro_f1": 0.5378,
+      "min_quality": 40,
+      "min_quality_macro_f1": 0.5312,
+      "max_drop_pp": 2.05,
+      "switch_below_0_70": 95,
+      "switch_drop_10pp": null
+    },
+    "siglip_2025": {
+      "baseline_quality": 95,
+      "baseline_macro_f1": 0.7115,
+      "min_quality": 40,
+      "min_quality_macro_f1": 0.7257,
+      "max_drop_pp": 2.19,
+      "switch_below_0_70": 65,
+      "switch_drop_10pp": null
+    },
+    "swinv2_2026": {
+      "baseline_quality": 95,
+      "baseline_macro_f1": 0.8114,
+      "min_quality": 40,
+      "min_quality_macro_f1": 0.7025,
+      "max_drop_pp": 10.89,
+      "switch_below_0_70": null,
+      "switch_drop_10pp": 40
+    },
+    "neural_mean": {
+      "baseline_quality": 95,
+      "baseline_macro_f1": 0.831,
+      "min_quality": 40,
+      "min_quality_macro_f1": 0.7863,
+      "max_drop_pp": 8.19,
+      "switch_below_0_70": null,
+      "switch_drop_10pp": null
+    }
+  }
+}

@@ -1,0 +1,8 @@
+label_name,generator_family,provenance_status,count
+ai,flux2_klein,stripped_or_absent,50
+ai,gpt_image_1_5,stripped_or_absent,50
+ai,midjourney_v7,stripped_or_absent,50
+ai,sd21,stripped_or_absent,75
+ai,sdxl,stripped_or_absent,75
+real,real_coco,stripped_or_absent,150
+real,real_docci,stripped_or_absent,150
