@@ -1,21 +1,24 @@
-# Core (Layer 1 metadata, degradation pipeline, forensic math)
-numpy>=1.26
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# Core image processing and classical signal forensics
+numpy>=2.0
 Pillow>=10.0
-scipy>=1.11
+scipy>=1.14
 
-# Data analysis, ensemble modeling, and plotting
-pandas>=2.1
-scikit-learn>=1.4
+# Data analysis, calibrated meta-ensemble (pinned to match ensemble_bundle.joblib), and plotting
+pandas>=2.2
+scikit-learn==1.10.0
+joblib>=1.4
 matplotlib>=3.8
+requests>=2.31
+tqdm>=4.66
 
-# Neural detector inference and public dataset loading
-torch>=2.2
+# CPU-only PyTorch wheel for lightweight cloud deployment (Streamlit Community Cloud / CPU laptops)
+torch==2.9.1+cpu
 transformers>=4.44
-datasets>=2.20
+safetensors>=0.4
 
-# Provenance standard (C2PA) and local demo UI
+# Provenance standard (C2PA) and interactive UI
 c2pa-python>=0.6
 streamlit>=1.38
-
-# Testing
 pytest>=8.0

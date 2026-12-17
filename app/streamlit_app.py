@@ -1,4 +1,10 @@
-"""Interactive local Streamlit verification prototype for AI-generated image detection.
+"""Interactive Streamlit verification prototype for AI-generated image detection.
+
+Automatically adapts memory strategy to hardware:
+  - CUDA GPU available: caches all four neural detectors in VRAM (~1-2 s/image).
+  - CPU-only environment (e.g., Streamlit Community Cloud): loads each detector
+    sequentially and releases memory immediately after scoring to keep peak RAM
+    near ~1.2-1.5 GB (~10-15 s/image after initial cache warm-up).
 
 Run locally:
     streamlit run app/streamlit_app.py
@@ -6,6 +12,7 @@ Run locally:
 
 from __future__ import annotations
 
+import gc
 import sys
 import time
 from io import BytesIO
@@ -13,6 +20,7 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+import torch
 from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -32,9 +40,9 @@ from ai_image_detector.ensemble.meta_ensemble import load_ensemble_bundle  # noq
 BUNDLE_PATH = REPO_ROOT / "results" / "models" / "ensemble_bundle.joblib"
 
 
-@st.cache_resource(show_spinner="Loading pretrained open-weight neural detectors...")
-def _load_detectors() -> dict[str, NeuralDetector]:
-    return {spec.key: NeuralDetector(spec) for spec in DEFAULT_MODELS}
+@st.cache_resource(show_spinner="Loading pretrained open-weight neural detectors onto GPU...")
+def _load_gpu_detectors() -> dict[str, NeuralDetector]:
+    return {spec.key: NeuralDetector(spec, device="cuda") for spec in DEFAULT_MODELS}
 
 
 @st.cache_resource
@@ -42,6 +50,39 @@ def _load_bundle():
     if BUNDLE_PATH.exists():
         return load_ensemble_bundle(BUNDLE_PATH)
     return None
+
+
+def _run_layer3_inference(
+    working_img: Image.Image,
+) -> tuple[dict[str, float], dict[str, float], str]:
+    """Run all 4 neural detectors using GPU cache or low-memory sequential CPU mode."""
+    neural_scores: dict[str, float] = {}
+    neural_lats: dict[str, float] = {}
+
+    if torch.cuda.is_available():
+        detectors = _load_gpu_detectors()
+        for spec in DEFAULT_MODELS:
+            p_ai, ms = detectors[spec.key].predict_single(working_img)
+            neural_scores[f"p_{spec.key}"] = p_ai
+            neural_lats[spec.key] = ms
+        return neural_scores, neural_lats, "CUDA GPU (cached)"
+
+    # Low-memory sequential CPU mode for cloud free tiers (1 model in RAM at a time).
+    progress = st.progress(0, text="Running Layer 3 detectors sequentially (low-memory CPU mode)...")
+    total = len(DEFAULT_MODELS)
+    for idx, spec in enumerate(DEFAULT_MODELS, start=1):
+        progress.progress(
+            (idx - 1) / total,
+            text=f"Running detector {idx}/{total}: {spec.key} ({spec.release_era})...",
+        )
+        detector = NeuralDetector(spec, device="cpu")
+        p_ai, ms = detector.predict_single(working_img)
+        neural_scores[f"p_{spec.key}"] = p_ai
+        neural_lats[spec.key] = ms
+        detector.unload()
+        gc.collect()
+    progress.empty()
+    return neural_scores, neural_lats, "CPU (low-memory sequential)"
 
 
 def main() -> None:
@@ -59,12 +100,22 @@ def main() -> None:
         st.header("Verification Controls")
         simulate_tier = st.selectbox(
             "Optional Social Media Simulation",
-            options=["None (Original Upload)", "D0 (Normalized)", "D1 (Instagram Q80)", "D2 (Crop + WebP Q60)", "D3 (2-Hop Q65)"],
+            options=[
+                "None (Original Upload)",
+                "D0 (Normalized)",
+                "D1 (Instagram Q80)",
+                "D2 (Crop + WebP Q60)",
+                "D3 (2-Hop Q65)",
+            ],
             index=0,
         )
         ensemble_choice = st.radio(
             "Ensemble Head",
-            options=["Calibrated Meta-Ensemble (GBDT)", "Calibrated Meta-Ensemble (LogReg)", "Neural Mean"],
+            options=[
+                "Calibrated Meta-Ensemble (GBDT)",
+                "Calibrated Meta-Ensemble (LogReg)",
+                "Neural Mean",
+            ],
             index=0,
         )
 
@@ -73,7 +124,10 @@ def main() -> None:
         type=["jpg", "jpeg", "png", "webp"],
     )
     if uploaded is None:
-        st.info("Upload an image above to inspect Layer 1 metadata, Layer 2 ELA/FFT maps, Layer 3 neural probabilities, and the calibrated ensemble verdict.")
+        st.info(
+            "Upload an image above to inspect Layer 1 metadata, Layer 2 ELA/FFT maps, "
+            "Layer 3 neural probabilities, and the calibrated ensemble verdict."
+        )
         return
 
     raw_bytes = uploaded.read()
@@ -100,17 +154,9 @@ def main() -> None:
     visuals = generate_forensic_visuals(working_img)
 
     # Layer 3 pretrained neural suite.
-    detectors = _load_detectors()
-    neural_scores: dict[str, float] = {}
-    neural_lats: dict[str, float] = {}
-    for spec in DEFAULT_MODELS:
-        p_ai, ms = detectors[spec.key].predict_single(working_img)
-        neural_scores[f"p_{spec.key}"] = p_ai
-        neural_lats[spec.key] = ms
+    neural_scores, neural_lats, runtime_mode = _run_layer3_inference(working_img)
 
     row_dict = {
-        "width": width,
-        "height": height,
         "bits_per_pixel": bpp,
         **forensic_feats,
         **neural_scores,
@@ -136,15 +182,23 @@ def main() -> None:
     # Top verdict panel.
     col_img, col_verdict = st.columns([1.0, 1.4])
     with col_img:
-        st.image(working_img, caption=f"Analyzed Image ({width}x{height} px, {bpp:.2f} bpp)", use_container_width=True)
+        st.image(
+            working_img,
+            caption=f"Analyzed Image ({width}x{height} px, {bpp:.2f} bpp)",
+            use_container_width=True,
+        )
 
     with col_verdict:
         verdict = "Likely AI-Generated" if final_prob >= 0.50 else "Likely Real Photograph"
         if 0.40 <= final_prob <= 0.60:
             verdict = "Uncertain / Borderline (Manual Review Recommended)"
         st.subheader(f"Verdict: {verdict}")
-        st.metric("Calibrated AI Probability", f"{final_prob * 100.0:.1f}%", help="Probability of synthetic generation (0% = real, 100% = AI).")
-        st.caption(f"Total multi-layer analysis time: {total_ms:.0f} ms")
+        st.metric(
+            "Calibrated AI Probability",
+            f"{final_prob * 100.0:.1f}%",
+            help="Probability of synthetic generation (0% = real, 100% = AI).",
+        )
+        st.caption(f"Total multi-layer analysis time: {total_ms / 1000.0:.2f} s ({runtime_mode})")
 
         if meta_report.provenance_status == "stripped_or_absent":
             st.warning(
@@ -176,8 +230,16 @@ def main() -> None:
 
     with c2:
         st.markdown("**Layer 2: ELA Residual Map & 2D FFT**")
-        st.image(visuals.ela_heatmap, caption="Error Level Analysis (Q90 Residual)", use_container_width=True)
-        st.image(visuals.fft_spectrum, caption="2D FFT Log-Magnitude Spectrum", use_container_width=True)
+        st.image(
+            visuals.ela_heatmap,
+            caption="Error Level Analysis (Q90 Residual)",
+            use_container_width=True,
+        )
+        st.image(
+            visuals.fft_spectrum,
+            caption="2D FFT Log-Magnitude Spectrum",
+            use_container_width=True,
+        )
 
     with c3:
         st.markdown("**Layer 3: Individual Detector Scores**")
