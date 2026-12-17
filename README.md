@@ -11,6 +11,7 @@ pinned: false
 
 Master's thesis research repository (**47483 Computer Systems**, Riga Nordic University).
 Author: **Islombek Bekmurodov** (Group `4740z`).
+**Live Web Demo (Streamlit Community Cloud):** https://ai-image-t8myrsmgdbcopkvsryownd.streamlit.app/
 
 ## Research Overview
 
@@ -86,13 +87,11 @@ python scripts/run_benchmark.py --batch-size 32
 streamlit run app/streamlit_app.py
 ```
 
-## Public Web Deployment (Hugging Face Spaces, Free CPU Basic Tier)
+## Public Web Deployment (Streamlit Community Cloud & Docker)
 
-This repository includes a CPU-optimized `Dockerfile`, `.dockerignore`, and `requirements-space.txt` configured for port `7860` so the interactive prototype can be hosted online at zero cost on Hugging Face Spaces (free `CPU Basic`: 2 vCPU, 16 GB RAM).
-
-1. Create a new Space on Hugging Face (`SDK: Docker`, `Hardware: CPU basic`).
-2. Push this repository directly to the Space Git remote (or upload `README.md`, `Dockerfile`, `requirements-space.txt`, `pyproject.toml`, `src/`, `app/`, and `results/models/ensemble_bundle.joblib`).
-3. Wait for the container build to finish (`Running`), then open the Space URL to verify uploaded photographs from any browser.
+- **Live Hosted Prototype (\$0):** https://ai-image-t8myrsmgdbcopkvsryownd.streamlit.app/
+- On CPU-only cloud hosts (such as Streamlit Community Cloud, Python 3.12), `app/streamlit_app.py` automatically switches to **low-memory sequential inference mode** (loading, scoring, and releasing each neural model one at a time) together with the CPU-only PyTorch wheel pinned in `requirements.txt`, keeping peak RAM near 1.2–1.5 GB.
+- For custom containerized deployments, a CPU-optimized `Dockerfile`, `.dockerignore`, and `requirements-space.txt` (port `7860`) are also included.
 
 ## Development Milestones
 
